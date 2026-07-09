@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Tech Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f172a, #1e3a8a, #3b82f6); min-height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <div class="glass p-8 rounded-3xl shadow-2xl w-full max-w-md text-white">
+        <h1 class="text-3xl font-bold mb-2 text-center text-blue-300">BMI Calculator</h1>
+        <p class="text-center text-blue-100 mb-6 text-sm">Chỉ số hình thể chuyên sâu</p>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider mb-1">Giới tính</label>
+                <select id="gender" class="w-full p-3 rounded-xl bg-blue-950/50 border border-blue-500/30 outline-none focus:ring-2 focus:ring-blue-400">
+                    <option value="male">Nam</option>
+                    <option value="female">Nữ</option>
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Chiều cao (cm)</label>
+                    <input type="number" id="height" placeholder="170" class="w-full p-3 rounded-xl bg-blue-950/50 border border-blue-500/30 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1">Cân nặng (kg)</label>
+                    <input type="number" id="weight" placeholder="65" class="w-full p-3 rounded-xl bg-blue-950/50 border border-blue-500/30 outline-none">
+                </div>
+            </div>
+
+            <button onclick="calculateBMI()" class="w-full py-4 bg-blue-500 hover:bg-blue-400 rounded-xl font-bold text-lg transition duration-300 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
+                TÍNH TOÁN
+            </button>
+        </div>
+
+        <div id="result" class="mt-8 p-6 rounded-2xl bg-blue-950/40 border border-blue-500/20 hidden text-center">
+            <div class="text-sm opacity-70">Chỉ số BMI của bạn</div>
+            <div id="bmiValue" class="text-5xl font-bold my-2 text-blue-300">0.0</div>
+            <div id="bmiCategory" class="font-semibold text-lg">---</div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const h = parseFloat(document.getElementById('height').value) / 100;
+            const w = parseFloat(document.getElementById('weight').value);
+            const gender = document.getElementById('gender').value;
+
+            if (!h || !w || h < 0.5 || h > 2.5 || w < 10 || w > 300) {
+                alert("Vui lòng nhập số liệu hợp lệ!");
+                return;
+            }
+
+            let bmi = (w / (h * h)).toFixed(1);
+            
+            // Logic đánh giá (có điều chỉnh nhẹ theo giới tính)
+            let category = "";
+            let color = "";
+            
+            // Nam và Nữ có ngưỡng cơ thể khác nhau nhẹ
+            const offset = (gender === 'female') ? -0.5 : 0;
+            const finalBmi = parseFloat(bmi) + offset;
+
+            if (finalBmi < 18.5) category = "Thiếu cân";
+            else if (finalBmi < 24.9) category = "Bình thường";
+            else if (finalBmi < 29.9) category = "Thừa cân";
+            else category = "Béo phì";
+
+            document.getElementById('bmiValue').innerText = bmi;
+            document.getElementById('bmiCategory').innerText = category;
+            document.getElementById('result').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
